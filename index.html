@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-M5ZX0KF4LV"></script>
 <script>
@@ -488,8 +488,8 @@
           <a class="nav-link" href="#redes" data-es="Redes" data-en="Follow us">Redes</a>
           <a class="nav-link" href="#contacto" data-es="Contacto" data-en="Contact">Contacto</a>
           <div class="lang-toggle" role="group" aria-label="Idioma / Language">
-            <button type="button" id="btn-es" class="active">ES</button>
-            <button type="button" id="btn-en">EN</button>
+            <button type="button" id="btn-es">ES</button>
+            <button type="button" id="btn-en" class="active">EN</button>
           </div>
         </nav>
       </div>
@@ -1168,7 +1168,7 @@
           ] }
       ];
 
-      var lang = "es";
+      var lang = "en";
 
       /* ---------- services ---------- */
       var servicesEl = document.getElementById("services");
@@ -1308,8 +1308,7 @@
       document.getElementById("btn-es").addEventListener("click", function () { setLang("es"); });
       document.getElementById("btn-en").addEventListener("click", function () { setLang("en"); });
 
-      renderServices();
-      renderAllCards();
+      setLang("en");
 
       /* ---------- aparición suave de tarjetas y servicios ---------- */
       var revealEls = document.querySelectorAll(".card, .service");
