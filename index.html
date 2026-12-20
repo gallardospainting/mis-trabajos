@@ -396,6 +396,25 @@
       .btn-accent { background: var(--accent); color: #fff; }
       .sticky-bar .btn { box-shadow: none; }
 
+      /* ---------- CTA + confianza arriba del hero (20 dic 2026) ---------- */
+      .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
+      .hero-cta .btn { flex: 1 1 220px; text-align: center; }
+      .trust-strip {
+        display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+        margin: 0 0 22px; padding: 12px 14px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 12px; box-shadow: var(--card-shadow);
+        font-weight: 600; font-size: 15px; color: var(--ink-soft);
+      }
+      .trust-strip .dot { color: var(--accent); font-weight: 800; }
+      @media (max-width: 640px) {
+        .hero { padding-top: 24px; }
+        .hero .sub { margin-bottom: 16px; }
+        .hero-cta { gap: 8px; }
+        .hero-cta .btn { flex: 1 1 100%; padding: 13px 16px; font-size: 16px; }
+        .trust-strip { font-size: 14.5px; padding: 11px 12px; }
+      }
+
       /* ---------- secciones ---------- */
       section.block { padding: 56px 0 6px; scroll-margin-top: 96px; }
       section.block h2 { font-size: clamp(34px, 5.4vw, 48px); display: flex; align-items: center; gap: 15px; }
@@ -500,6 +519,24 @@
         <h1><span data-es="Pintura que" data-en="Painting that">Pintura que</span> <span class="accent" data-es="se nota" data-en="shows">se nota</span></h1>
         <p class="sub" data-es="Residencial y comercial en Cleveland, Ohio. Mirá nuestros trabajos reales — antes, durante y después — y pedí tu estimado gratis."
            data-en="Residential and commercial in Cleveland, Ohio. See our real work — before, during and after — and get your free estimate.">Residencial y comercial en Cleveland, Ohio. Mirá nuestros trabajos reales — antes, durante y después — y pedí tu estimado gratis.</p>
+
+        <div class="hero-cta">
+          <a class="btn btn-accent" href="https://gallardospainting.github.io/" target="_blank" rel="noopener"><span data-es="Estimado gratis al instante" data-en="Free instant estimate">Free instant estimate</span></a>
+          <a class="btn btn-navy" href="tel:+15169747657"><span data-es="Llamar/Texto 516-974-7657" data-en="Call/Text 516-974-7657">Call/Text 516-974-7657</span></a>
+          <a class="btn btn-wa" href="https://wa.me/15169747657" target="_blank" rel="noopener"><span data-es="Mandá fotos por WhatsApp" data-en="Send photos on WhatsApp">Send photos on WhatsApp</span></a>
+        </div>
+
+        <div class="trust-strip">
+          <span data-es="50 trabajos reales mostrados" data-en="50 real jobs shown">50 real jobs shown</span>
+          <span class="dot" aria-hidden="true">•</span>
+          <span data-es="Cleveland, OH" data-en="Cleveland, OH">Cleveland, OH</span>
+          <span class="dot" aria-hidden="true">•</span>
+          <span data-es="Interior desde $4/pie²" data-en="Interior from $4/sq ft">Interior from $4/sq ft</span>
+          <span class="dot" aria-hidden="true">•</span>
+          <span data-es="Puertas desde $75" data-en="Doors from $75">Doors from $75</span>
+          <span class="dot" aria-hidden="true">•</span>
+          <span data-es="Estimado gratis, precio final confirmado en la visita" data-en="Free estimate, final price confirmed at the visit">Free estimate, final price confirmed at the visit</span>
+        </div>
 
         <div class="hero-lede">
           <p class="lede-text"><span data-es="No solo pintamos paredes — " data-en="We don't just paint walls — ">No solo pintamos paredes — </span><span class="lede-accent" data-es="devolvemos la vida a tu casa." data-en="we bring your home back to life.">devolvemos la vida a tu casa.</span></p>
@@ -1291,6 +1328,43 @@
         if (e.key === "ArrowLeft") { ba.style.setProperty("--pos", Math.max(2, cur - 4) + "%"); e.preventDefault(); }
         if (e.key === "ArrowRight") { ba.style.setProperty("--pos", Math.min(98, cur + 4) + "%"); e.preventDefault(); }
       });
+
+      /* ---------- animación inicial del antes/después (una vez) ---------- */
+      var baAutoFrame = null;
+      var baAutoStopped = false;
+      function stopBAAuto() {
+        baAutoStopped = true;
+        if (baAutoFrame !== null) { cancelAnimationFrame(baAutoFrame); baAutoFrame = null; }
+      }
+      ba.addEventListener("pointerdown", stopBAAuto);
+      ba.addEventListener("keydown", stopBAAuto);
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.setTimeout(function () {
+          if (baAutoStopped) return;
+          var keys = [[0, 50], [0.35, 78], [0.75, 22], [1, 50]];
+          var duration = 2500;
+          var start = null;
+          function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+          function frame(now) {
+            if (baAutoStopped) { baAutoFrame = null; return; }
+            if (start === null) start = now;
+            var t = Math.min(1, (now - start) / duration);
+            var pos = 50;
+            for (var i = 1; i < keys.length; i++) {
+              if (t <= keys[i][0]) {
+                var seg = (t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0]);
+                pos = keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * ease(seg);
+                break;
+              }
+            }
+            ba.style.setProperty("--pos", pos + "%");
+            ba.setAttribute("aria-valuenow", Math.round(pos));
+            if (t < 1) { baAutoFrame = requestAnimationFrame(frame); }
+            else { baAutoFrame = null; }
+          }
+          baAutoFrame = requestAnimationFrame(frame);
+        }, 600);
+      }
 
       /* ---------- language ---------- */
       function setLang(l) {
